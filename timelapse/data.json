@@ -46,7 +46,7 @@
    "src": "panos/2024-11-16.jpg",
    "small": "panos/2024-11-16-sm.jpg",
    "yaw": 0,
-   "v": "242efcec",
+   "v": "3d10c80b",
    "align": "334 matches, 0.070 deg, drift 10.1% of height, touch-up up to 1 px",
    "source": "boyds_pano_dev_timelapse\\102_0001\\DJI_0001 - DJI_0026.png"
   },
@@ -57,7 +57,7 @@
    "src": "panos/2024-12-07.jpg",
    "small": "panos/2024-12-07-sm.jpg",
    "yaw": 0,
-   "v": "5c0eb548",
+   "v": "b0106036",
    "align": "441 matches, 0.087 deg, drift 10.3% of height, touch-up up to 1 px",
    "source": "boyds_pano_dev_timelapse\\102_0008\\DJI_0001 - DJI_0026.png"
   },
@@ -68,7 +68,7 @@
    "src": "panos/2025-02-09.jpg",
    "small": "panos/2025-02-09-sm.jpg",
    "yaw": 0,
-   "v": "5b49ba69",
+   "v": "5b8b63c5",
    "align": "42 matches, 0.088 deg, drift 26.0% of height, touch-up up to 0 px",
    "source": "boyds_pano_dev_timelapse\\2_9_2025_blended_fused.jpg"
   },
@@ -123,7 +123,7 @@
    "src": "panos/2025-12-07.jpg",
    "small": "panos/2025-12-07-sm.jpg",
    "yaw": 0,
-   "v": "7dd46885",
+   "v": "85c3257b",
    "align": "1170 matches, 0.083 deg, drift 19.0% of height, touch-up up to 4 px",
    "source": "boyds_pano_dev_timelapse\\103_0160\\DJI_0001 - DJI_0026.png"
   },
@@ -134,7 +134,7 @@
    "src": "panos/2026-01-01.jpg",
    "small": "panos/2026-01-01-sm.jpg",
    "yaw": 0,
-   "v": "f3928cb5",
+   "v": "306981c0",
    "align": "898 matches, 0.067 deg, drift 10.4% of height, touch-up up to 1 px",
    "source": "boyds_pano_dev_timelapse\\103_0182\\DJI_0001 - DJI_0026.png"
   },
@@ -211,7 +211,7 @@
    "src": "panos/2026-12-02.jpg",
    "small": "panos/2026-12-02-sm.jpg",
    "yaw": 0,
-   "v": "e17352a9",
+   "v": "679008a5",
    "align": "527 matches, 0.086 deg, drift 11.3% of height, touch-up up to 1 px",
    "source": "101_0087\\DJI_0001 - DJI_0026.png"
   }
