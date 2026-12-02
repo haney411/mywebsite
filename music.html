@@ -1,303 +1,277 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Music | Paul Haney</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: #1a1a1a;
+      background-color: #111;
       color: #e0e0e0;
       font-family: 'Segoe UI', Arial, sans-serif;
       min-height: 100vh;
     }
 
-    /* ── Banner (matches index.html) ── */
-    .banner {
-      background-color: #333;
-      color: #fff;
-      padding: 10px;
-    }
-    .banner ul {
-      list-style-type: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: space-between;
-    }
+    /* â”€â”€ Banner â”€â”€ */
+    .banner { background-color: #333; padding: 10px; }
+    .banner ul { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 0; }
     .banner li { margin-right: 20px; }
-    .banner li a {
-      color: #fff;
-      text-decoration: none;
-      font-size: 28px;
-    }
+    .banner li a { color: #fff; text-decoration: none; font-size: 28px; }
     .banner li a:hover { color: #aaa; }
 
-    /* ── Page layout ── */
+    /* â”€â”€ Page layout â”€â”€ */
     .page {
       display: flex;
-      gap: 0;
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 0 20px;
+      gap: 28px;
+      max-width: 1100px;
+      margin: 36px auto;
+      padding: 0 24px;
       align-items: flex-start;
     }
 
-    /* ── Track list ── */
-    .track-list-section {
-      flex: 1;
-      min-width: 220px;
-      max-width: 320px;
-    }
-
+    /* â”€â”€ Track list â”€â”€ */
+    .track-list-section { flex: 0 0 210px; }
     .track-list-section h2 {
-      font-size: 14px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 2px;
-      color: #888;
-      margin-bottom: 12px;
+      color: #555;
+      margin-bottom: 10px;
     }
-
     .track-list {
       list-style: none;
-      border: 1px solid #333;
+      border: 1px solid #222;
       border-radius: 8px;
       overflow: hidden;
     }
-
     .track-list li {
-      padding: 12px 16px;
+      padding: 11px 14px;
       cursor: pointer;
-      border-bottom: 1px solid #2a2a2a;
-      font-size: 15px;
+      border-bottom: 1px solid #1e1e1e;
+      font-size: 14px;
       transition: background 0.15s;
       display: flex;
       align-items: center;
       gap: 10px;
+      color: #aaa;
     }
-
     .track-list li:last-child { border-bottom: none; }
+    .track-list li:hover { background: #1e1e1e; color: #eee; }
+    .track-list li.active { background: #1a1a32; color: #9090ee; }
+    .track-num { color: #3a3a3a; font-size: 11px; min-width: 18px; text-align: right; }
+    .track-list li.active .track-num { color: #5555aa; }
 
-    .track-list li:hover { background: #2a2a2a; }
-
-    .track-list li.active {
-      background: #2e2e4a;
-      color: #a0a0ff;
-    }
-
-    .track-num {
-      color: #555;
-      font-size: 12px;
-      min-width: 20px;
-      text-align: right;
-    }
-
-    .track-list li.active .track-num { color: #7070cc; }
-
-    /* ── Player section ── */
-    .player-section {
-      flex: 2;
-      padding-left: 40px;
-    }
+    /* â”€â”€ Player â”€â”€ */
+    .player-section { flex: 1; min-width: 0; }
 
     .player-card {
-      background: #242424;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 28px 28px 24px;
-    }
-
-    .now-playing-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: #666;
-      margin-bottom: 6px;
-    }
-
-    .track-title {
-      font-size: 22px;
-      font-weight: 600;
-      color: #f0f0f0;
-      margin-bottom: 22px;
-      min-height: 30px;
-    }
-
-    /* ── A/B Toggle ── */
-    .ab-toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .ab-label {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #666;
-    }
-
-    .ab-toggle {
-      display: flex;
-      background: #1a1a1a;
-      border: 1px solid #444;
-      border-radius: 6px;
+      background: #181818;
+      border: 1px solid #232323;
+      border-radius: 14px;
       overflow: hidden;
     }
 
-    .ab-btn {
-      padding: 7px 22px;
-      font-size: 14px;
+    /* â”€â”€ Large album art â”€â”€ */
+    .art-area {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0d0d0d;
+      overflow: hidden;
+    }
+
+    .art-area img.art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    .art-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #111120 0%, #131330 50%, #0e2040 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Gradient at bottom of art for text legibility */
+    .art-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top,
+        rgba(0,0,0,0.88) 0%,
+        rgba(0,0,0,0.3)  40%,
+        transparent      70%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 24px;
+    }
+
+    .track-title-overlay {
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+      line-height: 1.2;
+    }
+
+    .version-year-overlay {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 5px;
+      letter-spacing: 0.5px;
+    }
+
+    /* â”€â”€ Version thumbnail selector â”€â”€ */
+    .version-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid #1e1e1e;
+    }
+
+    .version-label-text {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #444;
+      flex-shrink: 0;
+    }
+
+    .version-thumbs { display: flex; gap: 10px; }
+
+    .version-thumb {
+      position: relative;
       cursor: pointer;
-      border: none;
-      background: transparent;
-      color: #666;
-      transition: background 0.15s, color 0.15s;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+    .version-thumb:hover { opacity: 0.75; }
+    .version-thumb.active {
+      border-color: #8888ee;
+      opacity: 1;
+      box-shadow: 0 0 14px rgba(100,100,240,0.45);
+    }
+    .version-thumb.active:hover { opacity: 1; }
+
+    .version-thumb img {
+      width: 96px;
+      height: 72px;
+      object-fit: cover;
+      display: block;
     }
 
-    .ab-btn:disabled {
-      cursor: default;
-      opacity: 0.35;
+    .thumb-placeholder {
+      width: 96px;
+      height: 72px;
+      background: linear-gradient(135deg, #151528, #0e2040);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #333;
     }
 
-    .ab-btn.selected {
-      background: #3a3a6a;
-      color: #a0a0ff;
+    .thumb-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.72);
+      font-size: 9px;
+      text-align: center;
+      padding: 3px 4px;
+      color: #888;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .version-thumb.active .thumb-label { color: #b0b0ff; }
 
-    .ab-hint {
-      font-size: 12px;
-      color: #555;
+    .version-hint {
+      font-size: 11px;
+      color: #3a3a3a;
       font-style: italic;
     }
 
-    /* ── Progress bar ── */
+    /* â”€â”€ Transport & controls â”€â”€ */
+    .controls-area { padding: 14px 20px 20px; }
+
     .progress-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
-
-    .time {
-      font-size: 12px;
-      color: #666;
-      min-width: 38px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .time { font-size: 11px; color: #555; min-width: 34px; font-variant-numeric: tabular-nums; }
     .time.end { text-align: right; }
-
     .seek-bar {
       flex: 1;
       -webkit-appearance: none;
       appearance: none;
-      height: 4px;
-      background: #444;
+      height: 3px;
+      background: #2e2e2e;
       border-radius: 2px;
       cursor: pointer;
       outline: none;
     }
-
     .seek-bar::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 13px; height: 13px;
       border-radius: 50%;
-      background: #a0a0ff;
+      background: #9090ee;
       cursor: pointer;
-      margin-top: -5px;
     }
 
-    .seek-bar::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 2px;
-    }
-
-    /* ── Transport controls ── */
     .controls-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      margin-bottom: 22px;
+      gap: 20px;
+      margin-bottom: 14px;
     }
-
     .ctrl-btn {
-      background: none;
-      border: none;
-      color: #aaa;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 50%;
+      background: none; border: none;
+      color: #777; cursor: pointer;
+      padding: 7px; border-radius: 50%;
       transition: color 0.15s, background 0.15s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .ctrl-btn:hover { color: #fff; background: #333; }
-
-    .ctrl-btn:disabled { opacity: 0.3; cursor: default; }
-    .ctrl-btn:disabled:hover { color: #aaa; background: none; }
+    .ctrl-btn:hover { color: #fff; background: #252525; }
+    .ctrl-btn:disabled { opacity: 0.2; cursor: default; }
+    .ctrl-btn:disabled:hover { color: #777; background: none; }
 
     .play-btn {
-      width: 52px;
-      height: 52px;
-      background: #3a3a6a !important;
+      width: 54px; height: 54px;
+      background: #252550 !important;
       border-radius: 50%;
-      color: #c0c0ff;
+      color: #a8a8f8;
     }
+    .play-btn:hover { background: #323278 !important; color: #fff; }
 
-    .play-btn:hover {
-      background: #4a4a8a !important;
-      color: #fff;
-    }
-
-    /* ── Volume ── */
-    .volume-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .vol-icon { color: #666; font-size: 14px; }
-
+    .volume-row { display: flex; align-items: center; gap: 10px; justify-content: center; }
+    .vol-icon { color: #444; }
     .vol-slider {
-      width: 90px;
-      -webkit-appearance: none;
-      appearance: none;
-      height: 3px;
-      background: #444;
-      border-radius: 2px;
-      cursor: pointer;
-      outline: none;
+      width: 100px;
+      -webkit-appearance: none; appearance: none;
+      height: 3px; background: #2e2e2e;
+      border-radius: 2px; cursor: pointer; outline: none;
     }
-
     .vol-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #777;
-      cursor: pointer;
-    }
-
-    /* ── Empty state ── */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #555;
-      font-size: 14px;
+      width: 11px; height: 11px;
+      border-radius: 50%; background: #555; cursor: pointer;
     }
   </style>
 </head>
@@ -324,61 +298,64 @@
     <!-- Player -->
     <div class="player-section">
       <div class="player-card">
-        <div class="now-playing-label">Now Playing</div>
-        <div class="track-title" id="trackTitle">
-          <span class="empty-state">Select a track to begin</span>
-        </div>
 
-        <!-- A/B version toggle -->
-        <div class="ab-toggle-row">
-          <span class="ab-label">Version</span>
-          <div class="ab-toggle">
-            <button class="ab-btn selected" id="btnA" onclick="switchVersion('a')" disabled>A</button>
-            <button class="ab-btn"          id="btnB" onclick="switchVersion('b')" disabled>B</button>
+        <!-- Large album art -->
+        <div class="art-area" id="artArea">
+          <div class="art-placeholder" id="artPlaceholder">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="#1e1e3a">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+            </svg>
           </div>
-          <span class="ab-hint" id="abHint">load a track to compare versions</span>
+          <!-- art-img injected by JS when a track is loaded -->
+          <div class="art-overlay" id="artOverlay" style="visibility:hidden">
+            <div class="track-title-overlay" id="trackTitleOverlay"></div>
+            <div class="version-year-overlay" id="versionYearOverlay"></div>
+          </div>
         </div>
 
-        <!-- Seek bar -->
-        <div class="progress-row">
-          <span class="time" id="timeCurrent">0:00</span>
-          <input type="range" class="seek-bar" id="seekBar" min="0" max="100" value="0" step="0.1"
-                 oninput="onSeekInput(this.value)" onchange="onSeekChange(this.value)" disabled>
-          <span class="time end" id="timeDuration">0:00</span>
+        <!-- Version thumbnails -->
+        <div class="version-row">
+          <span class="version-label-text">Version</span>
+          <div class="version-thumbs">
+            <div class="version-thumb active" id="thumbA" onclick="switchVersion('a')">
+              <div class="thumb-placeholder" id="thumbAContent">A</div>
+              <div class="thumb-label" id="thumbALabel">Version A</div>
+            </div>
+            <div class="version-thumb" id="thumbB" onclick="switchVersion('b')">
+              <div class="thumb-placeholder" id="thumbBContent">B</div>
+              <div class="thumb-label" id="thumbBLabel">Version B</div>
+            </div>
+          </div>
+          <span class="version-hint" id="abHint">select a track</span>
         </div>
 
-        <!-- Transport -->
-        <div class="controls-row">
-          <button class="ctrl-btn" id="btnPrev" onclick="prevTrack()" title="Previous" disabled>
-            <!-- Prev icon -->
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6L9.5 12z"/>
+        <!-- Controls -->
+        <div class="controls-area">
+          <div class="progress-row">
+            <span class="time" id="timeCurrent">0:00</span>
+            <input type="range" class="seek-bar" id="seekBar" min="0" max="100" value="0" step="0.1"
+                   oninput="onSeekInput(this.value)" onchange="onSeekChange(this.value)" disabled>
+            <span class="time end" id="timeDuration">0:00</span>
+          </div>
+          <div class="controls-row">
+            <button class="ctrl-btn" id="btnPrev" onclick="prevTrack()" title="Previous" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6L9.5 12z"/></svg>
+            </button>
+            <button class="ctrl-btn play-btn" id="btnPlay" onclick="togglePlay()" title="Play / Pause" disabled>
+              <svg id="iconPlay"  width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnNext" onclick="nextTrack()" title="Next" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm2.5-6L12 9.5V14l-3.5-2zM16 6h2v12h-2V6z"/></svg>
+            </button>
+          </div>
+          <div class="volume-row">
+            <svg class="vol-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
             </svg>
-          </button>
-          <button class="ctrl-btn play-btn" id="btnPlay" onclick="togglePlay()" title="Play / Pause" disabled>
-            <!-- Play icon (swapped to pause when playing) -->
-            <svg id="iconPlay" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-            <svg id="iconPause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none">
-              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-            </svg>
-          </button>
-          <button class="ctrl-btn" id="btnNext" onclick="nextTrack()" title="Next" disabled>
-            <!-- Next icon -->
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 18l8.5-6L6 6v12zm2.5-6L12 9.5V14l-3.5-2zM16 6h2v12h-2V6z"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Volume -->
-        <div class="volume-row">
-          <svg class="vol-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
-          </svg>
-          <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02"
-                 value="0.8" oninput="setVolume(this.value)">
+            <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02"
+                   value="0.8" oninput="setVolume(this.value)">
+          </div>
         </div>
 
       </div>
@@ -386,30 +363,38 @@
   </div>
 
   <script>
-    // ─────────────────────────────────────────────────────────────────────────
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     // TRACK LIBRARY
-    // Fill in your actual file paths and titles below.
-    // Audio files go in the "audio/" folder next to this HTML file.
-    // Each track needs two versions: "a" and "b".
-    // Supported formats: .mp3  .ogg  .wav  .flac  .aac
-    // ─────────────────────────────────────────────────────────────────────────
+    // title   : displayed name
+    // a / b   : audio file paths  (place files in the audio/ folder)
+    // imgA/B  : optional album art (place images next to music.html)
+    // labelA/B: optional version labels shown on thumbnail + art overlay
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const tracks = [
-      { title: "Track 1",  a: "audio/Mr_weatherman_2002.mp3", b: "audio/Mr_weatherman_2026.mp3" },
-      { title: "Track 2",  a: "audio/track02-a.mp3", b: "audio/track02-b.mp3" },
-      { title: "Track 3",  a: "audio/track03-a.mp3", b: "audio/track03-b.mp3" },
-      { title: "Track 4",  a: "audio/track04-a.mp3", b: "audio/track04-b.mp3" },
-      { title: "Track 5",  a: "audio/track05-a.mp3", b: "audio/track05-b.mp3" },
-      { title: "Track 6",  a: "audio/track06-a.mp3", b: "audio/track06-b.mp3" },
-      { title: "Track 7",  a: "audio/track07-a.mp3", b: "audio/track07-b.mp3" },
-      { title: "Track 8",  a: "audio/track08-a.mp3", b: "audio/track08-b.mp3" },
-      { title: "Track 9",  a: "audio/track09-a.mp3", b: "audio/track09-b.mp3" },
-      { title: "Track 10", a: "audio/track10-a.mp3", b: "audio/track10-b.mp3" },
+      {
+        title:  "Mr. Weatherman",
+        a:      "audio/Mr_weatherman_2002.mp3",
+        b:      "audio/Mr_weatherman_2026.mp3",
+        imgA:   "wpe68225.jpg",
+        imgB:   "wpe68225_2.jpg",
+        labelA: "2002 · Original",
+        labelB: "2026 · AI Remaster"
+      },
+      { title: "Sun Blows Away", a: "audio/SunBlowsAway_2002.mp3", b: "audio/SunBlowsAway_2026.mp3", imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 3",        a: "audio/track03-a.mp3",          b: "audio/track03-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 4",        a: "audio/track04-a.mp3",          b: "audio/track04-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 5",        a: "audio/track05-a.mp3",          b: "audio/track05-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 6",        a: "audio/track06-a.mp3",          b: "audio/track06-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 7",        a: "audio/track07-a.mp3",          b: "audio/track07-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 8",        a: "audio/track08-a.mp3",          b: "audio/track08-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 9",        a: "audio/track09-a.mp3",          b: "audio/track09-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Track 10",       a: "audio/track10-a.mp3",          b: "audio/track10-b.mp3",          imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
     ];
-    // ─────────────────────────────────────────────────────────────────────────
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     let currentIndex  = null;
-    let activeVersion = 'a';     // which version is currently heard
-    let isSeeking     = false;   // true while user drags the seek bar
+    let activeVersion = 'a';
+    let isSeeking     = false;
 
     const audioA = new Audio();
     const audioB = new Audio();
@@ -417,11 +402,42 @@
     audioB.preload = 'auto';
     audioA.volume  = 0.8;
     audioB.volume  = 0.8;
+    audioA.muted   = false;
+    audioB.muted   = true;
 
-    // ── Helpers ──────────────────────────────────────────────────────────────
+    // â”€â”€ Audio helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     function activeAudio()   { return activeVersion === 'a' ? audioA : audioB; }
     function inactiveAudio() { return activeVersion === 'a' ? audioB : audioA; }
+
+    function syncAudibility() {
+      audioA.muted = activeVersion !== 'a';
+      audioB.muted = activeVersion !== 'b';
+    }
+
+    function syncPlaybackPosition(force = false) {
+      const current = activeAudio();
+      const other   = inactiveAudio();
+      if (!isFinite(current.currentTime) || current.currentTime < 0) return;
+      if (force || Math.abs(other.currentTime - current.currentTime) > 0.05) {
+        other.currentTime = current.currentTime;
+      }
+    }
+
+    function playBothVersions() {
+      syncPlaybackPosition(true);
+      syncAudibility();
+      return Promise.allSettled([audioA.play(), audioB.play()]).then(results => {
+        if (results.every(r => r.status === 'rejected')) { updatePlayIcon(false); return; }
+        updatePlayIcon(true);
+      });
+    }
+
+    function pauseBothVersions() {
+      audioA.pause();
+      audioB.pause();
+      updatePlayIcon(false);
+    }
 
     function formatTime(secs) {
       if (!isFinite(secs) || isNaN(secs)) return '0:00';
@@ -430,7 +446,7 @@
       return `${m}:${s.toString().padStart(2, '0')}`;
     }
 
-    // ── Build track list ──────────────────────────────────────────────────────
+    // â”€â”€ Build track list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     const listEl = document.getElementById('trackList');
     tracks.forEach((t, i) => {
@@ -441,14 +457,65 @@
       listEl.appendChild(li);
     });
 
-    // ── Load a track ──────────────────────────────────────────────────────────
+    // â”€â”€ Artwork â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    function setThumbContent(contentId, labelId, imgSrc, labelText, letter) {
+      const contentEl = document.getElementById(contentId);
+      const labelEl   = document.getElementById(labelId);
+      if (imgSrc) {
+        contentEl.outerHTML =
+          `<img id="${contentId}" src="${imgSrc}" alt="${labelText}"` +
+          ` style="width:96px;height:72px;object-fit:cover;display:block;">`;
+      } else {
+        if (contentEl.tagName === 'IMG') {
+          contentEl.outerHTML =
+            `<div id="${contentId}" class="thumb-placeholder">${letter}</div>`;
+        }
+      }
+      labelEl.textContent = labelText;
+    }
+
+    function updateArtwork() {
+      if (currentIndex === null) return;
+      const t      = tracks[currentIndex];
+      const imgSrc = activeVersion === 'a' ? (t.imgA || null) : (t.imgB || null);
+      const artArea = document.getElementById('artArea');
+      const overlay = document.getElementById('artOverlay');
+      const ph      = document.getElementById('artPlaceholder');
+
+      // Large image swap
+      let img = artArea.querySelector('img.art-img');
+      if (imgSrc) {
+        ph.style.display = 'none';
+        if (!img) {
+          img = document.createElement('img');
+          img.className = 'art-img';
+          img.alt = t.title;
+          artArea.insertBefore(img, overlay);
+        }
+        img.src = imgSrc;
+      } else {
+        ph.style.display = 'flex';
+        if (img) img.remove();
+      }
+
+      // Overlay text
+      overlay.style.visibility = '';
+      document.getElementById('trackTitleOverlay').textContent = t.title;
+      document.getElementById('versionYearOverlay').textContent =
+        activeVersion === 'a' ? (t.labelA || 'Version A') : (t.labelB || 'Version B');
+
+      // Thumbnails
+      setThumbContent('thumbAContent', 'thumbALabel', t.imgA || null, t.labelA || 'Version A', 'A');
+      setThumbContent('thumbBContent', 'thumbBLabel', t.imgB || null, t.labelB || 'Version B', 'B');
+    }
+
+    // â”€â”€ Load a track â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     function loadTrack(index) {
       const wasPlaying = currentIndex !== null && !activeAudio().paused;
 
-      // Pause & unload both
-      audioA.pause();
-      audioB.pause();
+      pauseBothVersions();
       audioA.src = '';
       audioB.src = '';
 
@@ -461,93 +528,66 @@
       audioA.load();
       audioB.load();
 
-      // Update track list highlight
       document.querySelectorAll('#trackList li').forEach(el => el.classList.remove('active'));
       document.getElementById(`track-${index}`).classList.add('active');
 
-      // Update title & controls
-      document.getElementById('trackTitle').textContent = t.title;
       enableControls(true);
-      updateVersionUI();
+      syncAudibility();
       updateSeekBar(0, 0);
+      updateVersionUI();
+      updateArtwork();
 
-      if (wasPlaying) audioA.play();
+      if (wasPlaying) playBothVersions();
       else updatePlayIcon(false);
     }
 
-    // ── Play / Pause ──────────────────────────────────────────────────────────
+    // â”€â”€ Play / Pause â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     function togglePlay() {
       if (currentIndex === null) return;
-      const a = activeAudio();
-      if (a.paused) {
-        a.play();
-      } else {
-        a.pause();
-      }
+      if (audioA.paused && audioB.paused) playBothVersions();
+      else pauseBothVersions();
     }
 
-    // ── Version switch (the A/B toggle) ──────────────────────────────────────
+    // â”€â”€ Version switch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    const SWITCH_REWIND_SEC = 0.; // seconds to step back on A/B switch
 
     function switchVersion(version) {
       if (currentIndex === null || version === activeVersion) return;
-
-      const current  = activeAudio();
-      const next     = inactiveAudio();
-      const wasPlaying = !current.paused;
-
-      // Sync position
-      next.currentTime = current.currentTime;
-
-      if (!wasPlaying) {
-        activeVersion = version;
-        updateVersionUI();
-        updateSeekBar(next.currentTime, next.duration);
-        return;
-      }
-
-      next.muted = true;
-      next.play()
-        .then(() => {
-          current.pause();
-          next.muted = false;
-          activeVersion = version;
-          updateVersionUI();
-          updateSeekBar(next.currentTime, next.duration);
-        })
-        .catch((error) => {
-          next.muted = false;
-          console.error('Could not switch audio versions:', error);
-        });
+      const seekTo = Math.max(0, activeAudio().currentTime - SWITCH_REWIND_SEC);
+      audioA.currentTime = seekTo;
+      audioB.currentTime = seekTo;
+      activeVersion = version;
+      syncAudibility();
+      updateVersionUI();
+      updateSeekBar(activeAudio().currentTime, activeAudio().duration);
+      updateArtwork();
     }
 
-    // ── Prev / Next ───────────────────────────────────────────────────────────
+    // â”€â”€ Prev / Next â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     function prevTrack() {
       if (currentIndex === null) return;
-      const i = (currentIndex - 1 + tracks.length) % tracks.length;
-      loadTrack(i);
-      activeAudio().play();
+      loadTrack((currentIndex - 1 + tracks.length) % tracks.length);
+      playBothVersions();
     }
 
     function nextTrack() {
       if (currentIndex === null) return;
-      const i = (currentIndex + 1) % tracks.length;
-      loadTrack(i);
-      activeAudio().play();
+      loadTrack((currentIndex + 1) % tracks.length);
+      playBothVersions();
     }
 
-    // ── Seek bar ──────────────────────────────────────────────────────────────
+    // â”€â”€ Seek â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     function onSeekInput(val) {
-      // While dragging, just update the time display (don't jump audio yet)
       isSeeking = true;
-      const dur = activeAudio().duration || 0;
-      document.getElementById('timeCurrent').textContent = formatTime((val / 100) * dur);
+      document.getElementById('timeCurrent').textContent =
+        formatTime((val / 100) * (activeAudio().duration || 0));
     }
 
     function onSeekChange(val) {
-      // On release, jump both audio elements to keep them in sync
       const dur = activeAudio().duration;
       if (!dur) return;
       const t = (val / 100) * dur;
@@ -557,20 +597,16 @@
     }
 
     function updateSeekBar(current, duration) {
-      const bar = document.getElementById('seekBar');
-      bar.value = duration ? (current / duration) * 100 : 0;
+      document.getElementById('seekBar').value = duration ? (current / duration) * 100 : 0;
       document.getElementById('timeCurrent').textContent = formatTime(current);
       document.getElementById('timeDuration').textContent = formatTime(duration);
     }
 
-    // ── Volume ────────────────────────────────────────────────────────────────
+    // â”€â”€ Volume â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    function setVolume(val) {
-      audioA.volume = val;
-      audioB.volume = val;
-    }
+    function setVolume(val) { audioA.volume = val; audioB.volume = val; }
 
-    // ── UI updates ────────────────────────────────────────────────────────────
+    // â”€â”€ UI state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     function updatePlayIcon(playing) {
       document.getElementById('iconPlay').style.display  = playing ? 'none'  : 'block';
@@ -578,50 +614,40 @@
     }
 
     function updateVersionUI() {
-      document.getElementById('btnA').classList.toggle('selected', activeVersion === 'a');
-      document.getElementById('btnB').classList.toggle('selected', activeVersion === 'b');
-      document.getElementById('abHint').textContent =
-        activeVersion === 'a' ? 'switch to B while playing to compare' : 'switch to A while playing to compare';
+      document.getElementById('thumbA').classList.toggle('active', activeVersion === 'a');
+      document.getElementById('thumbB').classList.toggle('active', activeVersion === 'b');
+      document.getElementById('abHint').textContent = currentIndex === null
+        ? 'select a track'
+        : activeVersion === 'a' ? 'click 2026 cover to compare' : 'click 2002 cover to compare';
     }
 
     function enableControls(on) {
-      ['btnPlay','btnPrev','btnNext','btnA','btnB','seekBar'].forEach(id => {
+      ['btnPlay', 'btnPrev', 'btnNext', 'seekBar'].forEach(id => {
         document.getElementById(id).disabled = !on;
       });
+      const pe = on ? '' : 'none';
+      document.getElementById('thumbA').style.pointerEvents = pe;
+      document.getElementById('thumbB').style.pointerEvents = pe;
     }
 
-    // ── Audio event listeners ─────────────────────────────────────────────────
+    // â”€â”€ Audio events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     [audioA, audioB].forEach(audio => {
-
-      audio.addEventListener('play',  () => {
-        if (audio === activeAudio()) updatePlayIcon(true);
-      });
-
-      audio.addEventListener('pause', () => {
-        if (audio === activeAudio()) updatePlayIcon(false);
-      });
-
+      audio.addEventListener('play',  () => updatePlayIcon(true));
+      audio.addEventListener('pause', () => { if (audioA.paused && audioB.paused) updatePlayIcon(false); });
       audio.addEventListener('ended', () => {
-        if (audio === activeAudio()) {
-          updatePlayIcon(false);
-          nextTrack();
-        }
+        if (audio === activeAudio()) { updatePlayIcon(false); nextTrack(); }
       });
-
       audio.addEventListener('timeupdate', () => {
-        if (audio !== activeAudio()) return;
-        if (isSeeking) return;
+        if (audio !== activeAudio() || isSeeking) return;
+        syncPlaybackPosition();
         updateSeekBar(audio.currentTime, audio.duration);
       });
-
       audio.addEventListener('durationchange', () => {
         if (audio !== activeAudio()) return;
         updateSeekBar(audio.currentTime, audio.duration);
       });
-
     });
   </script>
 
 </body>
-</html>
