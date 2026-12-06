@@ -397,6 +397,7 @@
     // a / b   : audio file paths  (place files in the audio/ folder)
     // imgA/B  : optional album art (place images next to music.html)
     // labelA/B: optional version labels shown on thumbnail + art overlay
+    // offsetB : seconds the 2026 file runs late vs the 2002 one (measured; negative = early)
     // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const tracks = [
       {
@@ -406,59 +407,106 @@
         imgA:   "wpe68225.jpg",
         imgB:   "wpe68225_2.jpg",
         labelA: "2002 · Original",
-        labelB: "2026 · AI Remaster"
+        labelB: "2026 · AI Remaster",
+        offsetB: 0.026
       },
-      { title: "Sun Blows Away", a: "audio/SunBlowsAway_2002.mp3", b: "audio/SunBlowsAway_2026.mp3", imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
-      { title: "How Far",        a: "audio/HowFar_2002.mp3",        b: "audio/HowFar_2026.mp3",        imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
-      { title: "I'm a Man",      a: "audio/ImAMan_2002.mp3",        b: "audio/ImAMan_2026.mp3",        imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
-      { title: "MTV",            a: "audio/MTV_2002.mp3",           b: "audio/MTV_2026.mp3",           imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster" },
+      { title: "Sun Blows Away", a: "audio/SunBlowsAway_2002.mp3", b: "audio/SunBlowsAway_2026.mp3", imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster", offsetB: -0.017 },
+      { title: "How Far",        a: "audio/HowFar_2002.mp3",        b: "audio/HowFar_2026.mp3",        imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster", offsetB: 1.332 },
+      { title: "I'm a Man",      a: "audio/ImAMan_2002.mp3",        b: "audio/ImAMan_2026.mp3",        imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster", offsetB: 0.187 },
+      { title: "MTV",            a: "audio/MTV_2002.mp3",           b: "audio/MTV_2026.mp3",           imgA: "wpe68225.jpg", imgB: "wpe68225_2.jpg", labelA: "2002 · Original", labelB: "2026 · AI Remaster", offsetB: 0.071 },
     ];
-    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    // How the player works
+    // Both versions of a song are decoded into memory and started together on
+    // the Web Audio clock, so they can't drift apart. Switching versions just
+    // crossfades their volumes over a few milliseconds.
+    // offsetB (seconds) = how late the 2026 file is compared with the 2002 one;
+    // it's applied when the two are started, so they line up.
+
+    const FADE_SEC = 0.012;          // A/B crossfade length
+    const START_LEAD_SEC = 0.04;     // schedule starts slightly ahead, so both begin on the same sample
 
     let currentIndex  = null;
     let activeVersion = 'a';
     let isSeeking     = false;
 
-    const audioA = new Audio();
-    const audioB = new Audio();
-    audioA.preload = 'auto';
-    audioB.preload = 'auto';
-    audioA.volume  = 0.8;
-    audioB.volume  = 0.8;
-    audioA.muted   = false;
-    audioB.muted   = true;
+    let ctx = null, masterGain = null;
+    const gains   = { a: null, b: null };
+    let buffers   = null;            // { a: AudioBuffer, b: AudioBuffer } for the current track
+    let leads     = { a: 0, b: 0 };  // where each file's 0:00 sits on the shared timeline
+    let duration  = 0;               // timeline length
+    let sources   = [];
+    let playing   = false;
+    let wantPlay  = false;           // play pressed while still loading
+    let startCtxTime = 0, startPos = 0, pausedAt = 0;
+    let loadToken = 0;
+    let volume    = 0.8;
 
-    // â”€â”€ Audio helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-    function activeAudio()   { return activeVersion === 'a' ? audioA : audioB; }
-    function inactiveAudio() { return activeVersion === 'a' ? audioB : audioA; }
-
-    function syncAudibility() {
-      audioA.muted = activeVersion !== 'a';
-      audioB.muted = activeVersion !== 'b';
-    }
-
-    function syncPlaybackPosition(force = false) {
-      const current = activeAudio();
-      const other   = inactiveAudio();
-      if (!isFinite(current.currentTime) || current.currentTime < 0) return;
-      if (force || Math.abs(other.currentTime - current.currentTime) > 0.05) {
-        other.currentTime = current.currentTime;
+    function ensureContext() {
+      if (!ctx) {
+        // iOS: play through the silent switch, like a music app
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(ctx.destination);
+        for (const v of ['a', 'b']) {
+          gains[v] = ctx.createGain();
+          gains[v].gain.value = v === activeVersion ? 1 : 0;
+          gains[v].connect(masterGain);
+        }
       }
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+      return ctx;
     }
 
-    function playBothVersions() {
-      syncPlaybackPosition(true);
-      syncAudibility();
-      return Promise.allSettled([audioA.play(), audioB.play()]).then(results => {
-        if (results.every(r => r.status === 'rejected')) { updatePlayIcon(false); return; }
-        updatePlayIcon(true);
-      });
+    function position() {
+      if (!playing) return pausedAt;
+      return Math.min(duration, startPos + Math.max(0, ctx.currentTime - startCtxTime));
     }
 
-    function pauseBothVersions() {
-      audioA.pause();
-      audioB.pause();
+    function stopSources() {
+      for (const s of sources) {
+        s.onended = null;
+        try { s.stop(); } catch (e) {}
+        s.disconnect();
+      }
+      sources = [];
+    }
+
+    // start both versions at timeline position pos
+    function startAt(pos) {
+      stopSources();
+      const when = ctx.currentTime + START_LEAD_SEC;
+      for (const v of ['a', 'b']) {
+        const buf = buffers[v];
+        const fileT = pos - leads[v];
+        if (fileT >= buf.duration) continue;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(gains[v]);
+        if (fileT >= 0) src.start(when, fileT);
+        else src.start(when - fileT, 0);   // this version hasn't begun yet at pos
+        sources.push(src);
+      }
+      startCtxTime = when;
+      startPos = pos;
+      playing = true;
+      updatePlayIcon(true);
+    }
+
+    function play() {
+      if (currentIndex === null) return;
+      ensureContext();
+      if (!buffers) { wantPlay = true; updatePlayIcon(true); return; }
+      startAt(pausedAt >= duration - 0.05 ? 0 : pausedAt);
+    }
+
+    function pause() {
+      wantPlay = false;
+      if (playing) pausedAt = position();
+      stopSources();
+      playing = false;
       updatePlayIcon(false);
     }
 
@@ -469,7 +517,7 @@
       return `${m}:${s.toString().padStart(2, '0')}`;
     }
 
-    // â”€â”€ Build track list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Build track list
 
     const listEl = document.getElementById('trackList');
     tracks.forEach((t, i) => {
@@ -477,7 +525,7 @@
       li.id = `track-${i}`;
       li.innerHTML = `<span class="track-num">${i + 1}</span>${t.title}`;
       li.addEventListener('click', () => {
-        loadTrack(i);
+        loadTrack(i, playing || wantPlay);
         // on a phone the player sits below the list: bring it into view
         if (matchMedia('(max-width: 700px)').matches) {
           document.querySelector('.player-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -485,6 +533,7 @@
       });
       listEl.appendChild(li);
     });
+
 
     // â”€â”€ Artwork â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -539,107 +588,140 @@
       setThumbContent('thumbBContent', 'thumbBLabel', t.imgB || null, t.labelB || 'Version B', 'B');
     }
 
-    // â”€â”€ Load a track â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Load a track
 
-    function loadTrack(index) {
-      const wasPlaying = currentIndex !== null && !activeAudio().paused;
+    async function fetchDecode(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url}: ${res.status}`);
+      return ctx.decodeAudioData(await res.arrayBuffer());
+    }
 
-      pauseBothVersions();
-      audioA.src = '';
-      audioB.src = '';
+    async function loadTrack(index, autoplay = false) {
+      const token = ++loadToken;
+      ensureContext();
+      stopSources();
+      playing  = false;
+      wantPlay = autoplay;
+      buffers  = null;             // let the previous song's audio be freed
+      pausedAt = 0;
+      duration = 0;
 
       currentIndex  = index;
       activeVersion = 'a';
-
-      const t = tracks[index];
-      audioA.src = t.a;
-      audioB.src = t.b;
-      audioA.load();
-      audioB.load();
+      setGains(true);
 
       document.querySelectorAll('#trackList li').forEach(el => el.classList.remove('active'));
       document.getElementById(`track-${index}`).classList.add('active');
 
       enableControls(true);
-      syncAudibility();
       updateSeekBar(0, 0);
       updateVersionUI();
       updateArtwork();
+      updatePlayIcon(wantPlay);
 
-      if (wasPlaying) playBothVersions();
-      else updatePlayIcon(false);
+      const t = tracks[index];
+      let a, b;
+      try {
+        [a, b] = await Promise.all([fetchDecode(t.a), fetchDecode(t.b)]);
+      } catch (e) {
+        if (token !== loadToken) return;
+        console.error(e);
+        wantPlay = false;
+        updatePlayIcon(false);
+        document.getElementById('abHint').textContent = "couldn't load this song";
+        return;
+      }
+      if (token !== loadToken) return;   // another song was picked meanwhile
+
+      const off = t.offsetB || 0;
+      leads    = { a: Math.max(0, off), b: Math.max(0, off) - off };
+      buffers  = { a, b };
+      duration = Math.max(leads.a + a.duration, leads.b + b.duration);
+      updateVersionUI();
+      updateSeekBar(0, duration);
+      if (wantPlay) { wantPlay = false; startAt(0); }
     }
 
-    // â”€â”€ Play / Pause â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Play / Pause
 
     function togglePlay() {
       if (currentIndex === null) return;
-      if (audioA.paused && audioB.paused) playBothVersions();
-      else pauseBothVersions();
+      if (playing || wantPlay) pause();
+      else play();
     }
 
-    // â”€â”€ Version switch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Version switch
 
-    const SWITCH_REWIND_SEC = 0.; // seconds to step back on A/B switch
+    function setGains(instant) {
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      for (const v of ['a', 'b']) {
+        const g = gains[v].gain;
+        const target = v === activeVersion ? 1 : 0;
+        g.cancelScheduledValues(now);
+        if (instant) { g.setValueAtTime(target, now); continue; }
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(target, now + FADE_SEC);
+      }
+    }
 
     function switchVersion(version) {
       if (currentIndex === null || version === activeVersion) return;
-      const seekTo = Math.max(0, activeAudio().currentTime - SWITCH_REWIND_SEC);
-      audioA.currentTime = seekTo;
-      audioB.currentTime = seekTo;
+      ensureContext();
       activeVersion = version;
-      syncAudibility();
+      setGains(false);
       updateVersionUI();
-      updateSeekBar(activeAudio().currentTime, activeAudio().duration);
       updateArtwork();
     }
 
-    // â”€â”€ Prev / Next â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Prev / Next
 
     function prevTrack() {
       if (currentIndex === null) return;
-      loadTrack((currentIndex - 1 + tracks.length) % tracks.length);
-      playBothVersions();
+      // restart the song if we're more than a few seconds in
+      if (buffers && position() > 3) { if (playing) startAt(0); else pausedAt = 0; tick(); return; }
+      loadTrack((currentIndex - 1 + tracks.length) % tracks.length, true);
     }
 
     function nextTrack() {
       if (currentIndex === null) return;
-      loadTrack((currentIndex + 1) % tracks.length);
-      playBothVersions();
+      loadTrack((currentIndex + 1) % tracks.length, true);
     }
 
-    // â”€â”€ Seek â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Seek
 
     function onSeekInput(val) {
       isSeeking = true;
-      document.getElementById('timeCurrent').textContent =
-        formatTime((val / 100) * (activeAudio().duration || 0));
+      document.getElementById('timeCurrent').textContent = formatTime((val / 100) * duration);
     }
 
     function onSeekChange(val) {
-      const dur = activeAudio().duration;
-      if (!dur) return;
-      const t = (val / 100) * dur;
-      audioA.currentTime = t;
-      audioB.currentTime = t;
       isSeeking = false;
+      if (!buffers) return;
+      const p = Math.min((val / 100) * duration, duration);
+      if (playing) startAt(p);
+      else pausedAt = p;
+      tick();
     }
 
-    function updateSeekBar(current, duration) {
-      document.getElementById('seekBar').value = duration ? (current / duration) * 100 : 0;
+    function updateSeekBar(current, dur) {
+      document.getElementById('seekBar').value = dur ? (current / dur) * 100 : 0;
       document.getElementById('timeCurrent').textContent = formatTime(current);
-      document.getElementById('timeDuration').textContent = formatTime(duration);
+      document.getElementById('timeDuration').textContent = formatTime(dur);
     }
 
-    // â”€â”€ Volume â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Volume
 
-    function setVolume(val) { audioA.volume = val; audioB.volume = val; }
+    function setVolume(val) {
+      volume = +val;
+      if (masterGain) masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.01);
+    }
 
-    // â”€â”€ UI state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // UI state
 
-    function updatePlayIcon(playing) {
-      document.getElementById('iconPlay').style.display  = playing ? 'none'  : 'block';
-      document.getElementById('iconPause').style.display = playing ? 'block' : 'none';
+    function updatePlayIcon(on) {
+      document.getElementById('iconPlay').style.display  = on ? 'none'  : 'block';
+      document.getElementById('iconPause').style.display = on ? 'block' : 'none';
     }
 
     function updateVersionUI() {
@@ -647,6 +729,7 @@
       document.getElementById('thumbB').classList.toggle('active', activeVersion === 'b');
       document.getElementById('abHint').textContent = currentIndex === null
         ? 'select a track'
+        : !buffers ? 'loading…'
         : activeVersion === 'a' ? 'click 2026 cover to compare' : 'click 2002 cover to compare';
     }
 
@@ -659,24 +742,18 @@
       document.getElementById('thumbB').style.pointerEvents = pe;
     }
 
-    // â”€â”€ Audio events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Clock: seek bar and moving on at the end of a song
 
-    [audioA, audioB].forEach(audio => {
-      audio.addEventListener('play',  () => updatePlayIcon(true));
-      audio.addEventListener('pause', () => { if (audioA.paused && audioB.paused) updatePlayIcon(false); });
-      audio.addEventListener('ended', () => {
-        if (audio === activeAudio()) { updatePlayIcon(false); nextTrack(); }
-      });
-      audio.addEventListener('timeupdate', () => {
-        if (audio !== activeAudio() || isSeeking) return;
-        syncPlaybackPosition();
-        updateSeekBar(audio.currentTime, audio.duration);
-      });
-      audio.addEventListener('durationchange', () => {
-        if (audio !== activeAudio()) return;
-        updateSeekBar(audio.currentTime, audio.duration);
-      });
-    });
+    function tick() {
+      if (!buffers) return;
+      const p = position();
+      if (!isSeeking) updateSeekBar(p, duration);
+      if (playing && p >= duration) {
+        pausedAt = duration;
+        nextTrack();
+      }
+    }
+    setInterval(tick, 200);
   </script>
 
 </body>
