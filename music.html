@@ -16,10 +16,11 @@
 
     /* â”€â”€ Banner â”€â”€ */
     .banner { background-color: #333; padding: 10px; }
-    .banner ul { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 0; }
+    .banner ul { list-style: none; display: flex; justify-content: space-between; flex-wrap: wrap; margin: 0; padding: 0; }
     .banner li { margin-right: 20px; }
     .banner li a { color: #fff; text-decoration: none; font-size: 28px; }
     .banner li a:hover { color: #aaa; }
+    .banner li a.current { color: #a0a0ff; }
 
     /* â”€â”€ Page layout â”€â”€ */
     .page {
@@ -275,6 +276,31 @@
       width: 11px; height: 11px;
       border-radius: 50%; background: #555; cursor: pointer;
     }
+
+    /* Phones and narrow windows: track list on top, full-width player below (tapping a song scrolls to it) */
+    @media (max-width: 700px) {
+      .banner li a { font-size: 20px; }
+      .page { flex-direction: column; gap: 18px; margin: 16px auto 28px; padding: 0 12px; align-items: stretch; }
+      .player-section { scroll-margin-top: 12px; }
+      .track-list-section { flex: none; }
+      .track-list li { padding: 14px 16px; font-size: 16px; }
+      .art-area { width: calc(100% - 24px); margin-top: 12px; }
+      .track-title-overlay { font-size: 20px; }
+      .version-row { flex-wrap: wrap; gap: 10px 14px; padding: 12px 12px 10px; }
+      .version-label-text { width: 100%; }
+      .version-thumbs { flex: 1; justify-content: center; }
+      .version-thumb img, .thumb-placeholder { width: 120px; height: 90px; }
+      .thumb-label { font-size: 10px; }
+      .version-hint { width: 100%; text-align: center; }
+      .controls-area { padding: 12px 14px 18px; }
+      .time { font-size: 12px; }
+      .seek-bar { height: 4px; }
+      .seek-bar::-webkit-slider-thumb { width: 20px; height: 20px; }
+      .ctrl-btn { padding: 12px; }
+      .play-btn { width: 64px; height: 64px; }
+      .vol-slider { width: 160px; }
+      .vol-slider::-webkit-slider-thumb { width: 18px; height: 18px; }
+    }
   </style>
 </head>
 <body>
@@ -282,7 +308,7 @@
   <div class="banner">
     <ul>
       <li><a href="index.html">Home</a></li>
-      <li><a href="music.html">Music</a></li>
+      <li><a href="music.html" class="current">Music</a></li>
       <li><a href="pictures.html">Pictures</a></li>
       <li><a href="physics.html">Physics</a></li>
       <li><a href="miscellaneous.html">Miscellaneous</a></li>
@@ -450,7 +476,13 @@
       const li = document.createElement('li');
       li.id = `track-${i}`;
       li.innerHTML = `<span class="track-num">${i + 1}</span>${t.title}`;
-      li.addEventListener('click', () => loadTrack(i));
+      li.addEventListener('click', () => {
+        loadTrack(i);
+        // on a phone the player sits below the list: bring it into view
+        if (matchMedia('(max-width: 700px)').matches) {
+          document.querySelector('.player-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
       listEl.appendChild(li);
     });
 
