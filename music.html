@@ -528,6 +528,7 @@
     let wantPlay  = false;           // play pressed while still loading
     let startCtxTime = 0, startPos = 0, pausedAt = 0;
     let loadToken = 0;
+    let deferred  = false;           // song selected but its audio not downloaded yet
     let volume    = 0.8;
 
     function ensureContext() {
@@ -586,6 +587,7 @@
     function play() {
       if (currentIndex === null) return;
       ensureContext();
+      if (!buffers && deferred) { loadTrack(currentIndex, true); return; }
       if (!buffers) { wantPlay = true; updatePlayIcon(true); return; }
       startAt(pausedAt >= duration - 0.05 ? 0 : pausedAt);
     }
@@ -684,9 +686,13 @@
       return ctx.decodeAudioData(await res.arrayBuffer());
     }
 
-    async function loadTrack(index, autoplay = false) {
+    // fetchAudio = false just selects the song (used on page open); its audio is
+    // downloaded when play is pressed, so opening the page doesn't download anything.
+    async function loadTrack(index, autoplay = false, fetchAudio = true) {
       const token = ++loadToken;
-      ensureContext();
+      const keepVersion = deferred && index === currentIndex;  // cover picked before first play
+      deferred = !fetchAudio;
+      if (fetchAudio) ensureContext();
       stopSources();
       playing  = false;
       wantPlay = autoplay;
@@ -695,7 +701,7 @@
       duration = 0;
 
       currentIndex  = index;
-      activeVersion = 'a';
+      if (!keepVersion) activeVersion = 'a';
       setGains(true);
 
       document.querySelectorAll('#trackList li').forEach(el => el.classList.remove('active'));
@@ -707,6 +713,7 @@
       updateArtwork();
       updatePrompt();
       updatePlayIcon(wantPlay);
+      if (!fetchAudio) return;
 
       const t = tracks[index];
       let a, b;
@@ -818,7 +825,7 @@
       document.getElementById('thumbB').classList.toggle('active', activeVersion === 'b');
       document.getElementById('abHint').textContent = currentIndex === null
         ? 'select a track'
-        : !buffers ? 'loading…'
+        : !buffers && !deferred ? 'loading…'
         : activeVersion === 'a' ? 'click 2026 cover to compare' : 'click 2002 cover to compare';
     }
 
@@ -863,6 +870,9 @@
       }
     }
     setInterval(tick, 200);
+
+    // open with the first song selected
+    loadTrack(0, false, false);
   </script>
 
 </body>
