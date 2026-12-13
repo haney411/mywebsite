@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jimbo's Corner | Paul Haney</title>
+  <meta name="description" content="Jimbo's Corner: original recipes invented by my friend Jimbo.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #1a1a1a;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Banner (matches index.html / music.html / pictures.html) ── */
+    .banner { background-color: #333; color: #fff; padding: 10px; }
+    .banner ul { list-style-type: none; margin: 0; padding: 0; display: flex; justify-content: space-between; flex-wrap: wrap; }
+    .banner li { margin-right: 20px; }
+    .banner li a { color: #fff; text-decoration: none; font-size: 28px; }
+    .banner li a:hover { color: #aaa; }
+    .banner li a.current { color: #a0a0ff; }
+
+    /* ── Hero (matches index.html) ── */
+    .hero {
+      padding: 70px 20px 54px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 0%, rgba(90, 90, 180, 0.22), transparent 70%),
+        #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 7vw, 60px);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: #f4f4f4;
+    }
+    .hero p {
+      margin-top: 14px;
+      font-size: clamp(15px, 2.2vw, 19px);
+      color: #9a9ab0;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Page ── */
+    .page { flex: 1; width: 100%; max-width: 1000px; margin: 40px auto 60px; padding: 0 20px; }
+
+    .page h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    .intro { color: #999; font-size: 15px; max-width: 640px; margin-bottom: 26px; line-height: 1.5; }
+
+    .recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; align-items: start; }
+
+    /* ── Recipe card (same look as the tiles and scene cards) ── */
+    .recipe {
+      background: #242424;
+      border: 1px solid #333;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .recipe:hover, .recipe[open] { border-color: #5a5aa0; }
+
+    .recipe summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 18px 18px;
+    }
+    .recipe summary::-webkit-details-marker { display: none; }
+
+    .recipe-title { font-size: 20px; font-weight: 600; color: #f0f0f0; }
+    .recipe-text { font-size: 14px; color: #999; margin-top: 6px; line-height: 1.5; }
+    .recipe-meta { font-size: 12px; color: #666; margin-top: 8px; }
+    .recipe-go { font-size: 13px; color: #a0a0ff; margin-top: 12px; }
+    .recipe-go::after { content: "View recipe ↓"; }
+    .recipe[open] .recipe-go::after { content: "Hide recipe ↑"; }
+
+    .recipe-body { padding: 0 18px 20px; border-top: 1px solid #333; }
+    .recipe-body h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #888;
+      margin: 18px 0 8px;
+    }
+    .recipe-body ul, .recipe-body ol { padding-left: 20px; color: #ccc; font-size: 15px; line-height: 1.6; }
+    .recipe-body li { margin-bottom: 4px; }
+    .recipe-body .note { font-size: 14px; color: #999; line-height: 1.5; }
+
+    footer {
+      text-align: center;
+      color: #555;
+      font-size: 12px;
+      padding: 24px 20px 30px;
+      border-top: 1px solid #2a2a2a;
+    }
+
+    @media (max-width: 600px) {
+      .banner li a { font-size: 20px; }
+      .hero { padding: 50px 20px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="banner">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="music.html">Music</a></li>
+      <li><a href="pictures.html">Pictures</a></li>
+      <li><a href="physics.html">Physics</a></li>
+      <li><a href="miscellaneous.html">Miscellaneous</a></li>
+    </ul>
+  </div>
+
+  <header class="hero">
+    <h1>Jimbo's Corner</h1>
+    <p>Original recipes, invented by my friend Jimbo.</p>
+  </header>
+
+  <main class="page">
+    <h2>Recipes</h2>
+    <p class="intro">Every dish here is one of Jimbo's own creations. Click a recipe to see the ingredients and steps.</p>
+
+    <div class="recipes">
+
+      <!--
+        To add a recipe, copy one whole <details class="recipe"> ... </details> block,
+        paste it below the last one, and change the text.
+      -->
+
+      <details class="recipe">
+        <summary>
+          <div class="recipe-title">Recipe Name</div>
+          <div class="recipe-text">A sentence or two about the dish and how Jimbo came up with it.</div>
+          <div class="recipe-meta">Serves 4 · 30 minutes</div>
+          <div class="recipe-go"></div>
+        </summary>
+        <div class="recipe-body">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>First ingredient</li>
+            <li>Second ingredient</li>
+            <li>Third ingredient</li>
+          </ul>
+          <h3>Steps</h3>
+          <ol>
+            <li>First step.</li>
+            <li>Second step.</li>
+            <li>Third step.</li>
+          </ol>
+          <h3>Jimbo's tip</h3>
+          <p class="note">Optional: a tip, a variation, or the story behind the dish.</p>
+        </div>
+      </details>
+
+    </div>
+  </main>
+
+  <footer>© 2026 Paul Haney</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "df1304ad36774d1ab444982e2dec9e96"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
